@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1f3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Advents- und Weihnachtslieder</title>
+<style>
+  :root{
+    --bg:#0f1f3a; --bg2:#16294a; --card:#1c3258; --line:#2c4775;
+    --text:#f6f1e7; --muted:#b9c3d6; --gold:#e8c15a; --red:#c8453c;
+    --fs:1.45rem;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-text-size-adjust:100%}
+  body{min-height:100vh;
+    background:radial-gradient(ellipse at top,#21396a 0%,var(--bg) 60%) fixed}
+  header{padding:calc(1.4rem + env(safe-area-inset-top)) 1.2rem 1rem;text-align:center}
+  header .stern{font-size:2rem;color:var(--gold);line-height:1}
+  h1{margin:.4rem 0 0;font-size:1.7rem;line-height:1.2;font-weight:700;letter-spacing:.01em}
+  h1 small{display:block;font-size:1rem;font-weight:400;color:var(--muted);margin-top:.35rem}
+  main{max-width:46rem;margin:0 auto;padding:0 .9rem calc(2rem + env(safe-area-inset-bottom))}
+  ol.liste{list-style:none;margin:0;padding:0;counter-reset:n}
+  ol.liste li{counter-increment:n}
+  ol.liste a{display:flex;align-items:center;gap:.9rem;
+    margin:.5rem 0;padding:1rem 1rem;min-height:3.6rem;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    color:var(--text);text-decoration:none;font-size:1.2rem;line-height:1.3;
+    -webkit-tap-highlight-color:transparent}
+  ol.liste a::before{content:counter(n);flex:0 0 2rem;height:2rem;border-radius:50%;
+    display:grid;place-items:center;font-size:.95rem;font-weight:700;
+    background:var(--gold);color:var(--bg)}
+  ol.liste a:active{background:var(--line)}
+  /* Liedansicht */
+  .bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:.5rem;
+    padding:calc(.6rem + env(safe-area-inset-top)) .8rem .6rem;
+    background:rgba(15,31,58,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line)}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--text);
+    font:inherit;font-size:1.1rem;font-weight:600;border-radius:12px;
+    padding:.65rem .9rem;min-height:3rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .btn:active{background:var(--line)}
+  .btn.zurueck{background:var(--red);border-color:var(--red)}
+  .spacer{flex:1}
+  .lied{padding:1.2rem .3rem 2rem}
+  .lied h2{margin:0 0 1.2rem;font-size:calc(var(--fs) * 1.1);line-height:1.25;color:var(--gold)}
+  .strophe{margin:0 0 1.4em;font-size:var(--fs);line-height:1.45}
+  .strophe span{display:block;padding-left:1em;text-indent:-1em}
+  .nav{display:flex;gap:.6rem;margin-top:1.5rem}
+  .nav .btn{flex:1;font-size:1rem}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="inhalt">
+  <header>
+    <div class="stern">✶</div>
+    <h1>Advents und Weihnachtslieder<small>Texte</small></h1>
+  </header>
+  <main><ol class="liste" id="liste"></ol></main>
+</div>
+
+<div id="ansicht" hidden>
+  <div class="bar">
+    <button class="btn zurueck" id="zurueck" aria-label="Zurück zum Inhaltsverzeichnis">‹ Inhalt</button>
+    <span class="spacer"></span>
+    <button class="btn" id="kleiner" aria-label="Schrift kleiner">A−</button>
+    <button class="btn" id="groesser" aria-label="Schrift größer">A+</button>
+  </div>
+  <main>
+    <article class="lied" id="lied"></article>
+  </main>
+</div>
+
+<script>
+const LIEDER = [
+{titel:"Tochter Zion, freue Dich", text:
+`Tochter Zion, freue Dich,
+jauchze laut, Jerusalem!
+Sieh, Dein König kommt zu dir,
+ja, er kommt, der Friedefürst
+Tochter Zion, freue Dich,
+jauchze laut, Jerusalem!
+
+Hosianna, Davids Sohn,
+sei gesegnet deinem Volk!
+Gründe nun dein ewges Reich,
+Hosianna in der Höh!
+Hosianna, Davids Sohn,
+sei gesegnet deinem Volk!
+
+Hosianna, Davids Sohn,
+sei gegrüßet, König mild!
+Ewig steht Dein Friedensthron,
+du des ewgen Vaters Kind.
+Hosianna, Davids Sohn,
+sei gegrüßet, König mild!`},
+
+{titel:"Alle Jahre wieder", text:
+`Alle Jahre wieder
+Kommt das Christuskind
+Auf die Erde nieder,
+Wo wir Menschen sind
+
+Kehrt mit seinem Segen
+Ein in jedes Haus
+Geht auf allen Wegen
+Mit uns ein und aus.
+
+Steht auch mir zur Seite
+Still und unerkannt,
+Daß es treu mich leite
+An der lieben Hand.`},
+
+{titel:"O Tannenbaum, O Tannenbaum", text:
+`O Tannenbaum, O Tannenbaum,
+Wie grün sind deine Blätter.
+Du grünst nicht nur zur Sommerzeit,
+Nein auch im Winter wenn es schneit.
+O Tannenbaum, O Tannenbaum,
+Wie grün sind deine Blätter!
+
+O Tannenbaum, O Tannenbaum,
+Du kannst mir sehr gefallen!
+Wie oft hat schon zur Winterszeit
+Ein Baum von dir mich hoch erfreut!
+O Tannenbaum, O Tannenbaum,
+Du kannst mir sehr gefallen!
+
+O Tannenbaum, O Tannenbaum,
+Dein Kleid will mich was lehren:
+Die Hoffnung und Beständigkeit
+Gibt Mut und Kraft zu jeder Zeit!
+O Tannenbaum, O Tannenbaum,
+Dein Kleid will mich was lehren.`},
+
+{titel:"Fröhliche Weihnacht! Überall", text:
+`Fröhliche Weihnacht! Überall
+Tönet durch die Lüfte froher Schall.
+Weihnachtston, Weihnachtsbaum,
+Weihnachtsduft in jedem Raum!
+Fröhliche Weihnacht! Überall
+Tönet durch die Lüfte froher Schall.
+
+Darum alle stimmet ein
+In den Jubelton;
+Denn es kommt das Licht der Welt
+Von des Vaters Thron.
+
+Licht auf dunklem Wege,
+Unser Licht bist du;
+Denn du führst , die dir vertraun,
+Ein zur sel'gen Ruh.
+
+Was wir andern thaten,
+Sei gethan für dich!
+Daß ein jedes singen kann:
+Christkind kam für mich.`},
+
+{titel:"Kling, Glöckchen, klingelingeling!", text:
+`Kling, Glöckchen, klingelingeling!
+Kling, Glöckchen, kling!
+Laßt mich ein, ihr Kinder!
+Ist so kalt der Winter!
+Öffnet mir die Türen!
+Laßt mich nicht erfrieren!
+Kling, Glöckchen, klingelingeling!
+Kling, Glöckchen, kling!
+
+Kling, Glöckchen, klingelingeling!
+Kling, Glöckchen, kling!
+Mädchen, hört, und Bübchen,
+Macht mir auf das Stübchen!
+Bringt euch viele Gaben,
+Sollt euch dran erlaben!
+Kling, Glöckchen, klingelingeling!
+Kling, Glöckchen, kling!
+
+Kling, Glöckchen, klingelingeling!
+Kling, Glöckchen, kling!
+Hell erglühn die Kerzen,
+Öffnet mir die Herzen,
+Will drin wohnen fröhlich,
+Frommes Kind, wie selig!
+Kling, Glöckchen, klingelingeling!
+Kling, Glöckchen, kling!`},
+
+{titel:"Laßt uns froh und munter sein", text:
+`Laßt uns froh und munter sein
+Und uns recht von Herzen freu'n!
+Lustig, lustig, trallerallera,
+Bald ist Nikolausabend da!
+
+Bald ist uns're Schule aus,
+Dann zieh'n wir vergnügt nach Haus.
+
+Dann stell ich den Teller auf,
+Niklaus legt gewiß was drauf,
+
+Steht der Teller auf dem Tisch,
+Sing ich nochmals froh und frisch:
+
+Wenn ich schlaf, dann träume ich:
+Jetzt bringt Niklaus was für mich.
+
+Wenn ich aufgestanden bin,
+Lauf ich schnell zum Teller hin.
+
+Niklaus ist ein guter Mann,
+Dem man nicht g'nug danken kann.`},
+
+{titel:"Leise rieselt der Schnee", text:
+`Leise rieselt der Schnee,
+Still und starr liegt der See,
+Weihnachtlich glänzet der Wald
+Freue dich, 's Christkind kommt bald!
+
+In den Herzen ist's warm;
+Still schweigt Kummer und Harm.
+Sorge des Lebens verhallt;
+Freue dich! 's Christkind kommt bald!
+
+Bald ist heilige Nacht,
+Chor der Engel erwacht;
+Horch nur, wie lieblich es schallt,
+Freue dich, 's Christkind kommt bald!
+
+'s Kindlein, göttlich und arm,
+Macht die Herzen so warm,
+Strahle, du Stern überm Wald,
+Freue dich, s'Christkind kommt bald!`},
+
+{titel:"Zu Bethlehem geboren", text:
+`Zu Bethlehem geboren
+im Stall ein Kindelein,
+gibt sich für uns verloren;
+gelobet muss es sein.
+
+Und wer dies Kind mit Freuden
+umfangen, küssen will,
+muss vorher mit ihm leiden
+groß Pein und Marter viel,
+
+danach mit ihm auch sterben
+und geistlich auferstehn,
+Ewigs Leben zu erben,
+wie an ihm ist geschehn.`},
+
+{titel:"Ihr Kinderlein, kommet", text:
+`Ihr Kinderlein, kommet,
+O kommet doch all!
+Zur Krippe her kommet
+In Bethlehems Stall.
+Und seht was in dieser
+Hochheiligen Nacht
+Der Vater im Himmel
+Für Freude uns macht.
+
+O seht in der Krippe
+Im nächlichen Stall,
+Seht hier bei des Lichtes
+Hellglänzendem Strahl,
+In reinliche Windeln
+Das himmlische Kind,
+Viel schöner und holder,
+Als Engelein sind.
+
+Da liegt es, ihr Kinder,
+Auf Heu und auf Stroh,
+Maria und Josef
+Betrachten es froh;
+Die redlichen Hirten
+Knien betend davor,
+Hoch oben schwebt jubelnd
+Der Engelein Chor.
+
+O beugt, wie die Hirten,
+Anbetend die Knie,
+Erhebet die Händchen
+Und betet wie sie!
+Stimmt freudig, ihr Kinder
+Wer soll sich nicht freun?
+Stimmt freudig zum Jubel
+Der Engelein ein!
+
+Was geben wir Kinder,
+Was schenken wir dir,
+Du bestes und liebstes
+Der Kinder, dafür?
+Nichts willst du von Schätzen
+Und Reichtum der Welt,
+Ein Herz nur voll Demut
+Allein dir gefällt.`},
+
+{titel:"Hört, der Engel helle Lieder", text:
+`Hört, der Engel helle Lieder
+klingen das weite Feld entlang,
+und die Berge hallen wider
+von des Himmels Lobgesang:
+Gloria in excelsis Deo.
+
+Hirten, warum wird gesungen?
+Sagt mir doch eures Jubels Grund!
+Welch ein Sieg ward denn errungen,
+den uns die Chöre machen kund?
+Gloria in excelsis Deo.
+
+Sie verkünden uns mit Schalle,
+dass der Erlöser nun erschien,
+dankbar singen sie heut alle
+an diesem Fest und grüßen ihn.
+Gloria in excelsis Deo.`},
+
+{titel:"O du fröhliche", text:
+`O du fröhliche, O du selige,
+Gnadenbringende Weihnachtszeit.
+Welt ging verloren,
+Christ ward geboren,
+Freue, freue dich, o Christenheit!
+
+O du fröhliche, O du selige,
+Gnadenbringende Weihnachtszeit.
+Christ ist erschienen, Uns zu versühnen,
+Freue, freue dich, o Christenheit!
+
+O du fröhliche, O du selige,
+Gnadenbringende Weihnachtszeit.
+Himmlische Heere Jauchzen Dir Ehre,
+Freue, freue dich, o Christenheit!`},
+
+{titel:"Stille Nacht! Heil'ge Nacht!", text:
+`Stille Nacht! Heil'ge Nacht!
+Alles schläft; einsam wacht
+Nur das traute heilige Paar.
+Holder Knab' im lockigten Haar,
+Schlafe in himmlischer Ruh!
+
+Stille Nacht! Heil'ge Nacht!
+Gottes Sohn, o wie lacht
+Lieb' aus deinem göttlichen Mund,
+Da uns schlägt die rettende Stund'.
+Jesus in deiner Geburt!
+
+Stille Nacht! Heil'ge Nacht!
+Hirten erst kundgemacht
+Durch der Engel Alleluja,
+Tönt es laut bei Ferne und Nah:
+"Jesus der Retter ist da!"
+
+Stille Nacht! Heil'ge Nacht!
+Die der Welt Heil gebracht,
+Aus des Himmels goldenen Höhn,
+Uns der Gnaden Fülle läßt sehn,
+Jesum in Menschengestalt!
+
+Stille Nacht! Heil'ge Nacht!
+Wo sich heut alle Macht
+Väterlicher Liebe ergoß,
+Und als Bruder huldvoll umschloß
+Jesus die Völker der Welt!
+
+Stille Nacht! Heil'ge Nacht!
+Lange schon uns bedacht,
+Als der Herr vom Grimme befreit
+In der Väter urgrauer Zeit
+Aller Welt Schonung verhieß!`},
+
+{titel:"Vom Himmel hoch, da komm' ich her", text:
+`Vom Himmel hoch, da komm' ich her.
+Ich bring' euch gute neue Mär,
+Der guten Mär bring' ich so viel,
+Davon ich sing'n und sagen will.
+
+Euch ist ein Kindlein heut' gebor'n
+Von einer Jungfrau auserkor'n,
+Ein Kindelein, so zart und fein,
+Das soll eur' Freud' und Wonne sein.
+
+Es ist der Herr Christ, unser Gott,
+Der will euch führ'n aus aller Not,
+Er will eu'r Heiland selber sein,
+Von allen Sünden machen rein.
+
+Er bringt euch alle Seligkeit,
+Die Gott der Vater hat bereit,
+Daß ihr mit uns im Himmelreich
+Sollt leben nun und ewiglich.
+
+Lob, Ehr' sei Gott im Höchsten Thron,
+Der uns schenkt seinen eig'nen Sohn!
+Des freuen sich der Engel Schar
+Und singen uns solch neues Jahr.`},
+
+{titel:"Es ist ein Ros entsprungen", text:
+`Es ist ein Ros entsprungen
+Aus einer Wurzel zart.
+Wie uns die Alten sungen,
+Aus Jesse kam die Art
+Und hat ein Blümlein bracht,
+Mitten im kalten Winter,
+Wohl zu der halben Nacht.
+
+Das Röslein das ich meine,
+Davon Jesaias sagt:
+Maria ist's, die Reine,
+Die uns das Blümlein bracht.
+Aus Gottes ew'gen Rat
+Hat sie ein Kind geboren
+Wohl zu der halben Nacht.
+
+Das Bümelein so kleine,
+Das duftet uns so süß,
+Mit seinem hellen Scheine
+Vertreibt's die Finsternis.
+Wahr' Mensch und wahrer Gott,
+Hilf uns aus allem Leide,
+Rettet von Sünd' und Tod.
+
+O Jesu, bis zum Scheiden
+Aus diesem Jammertal
+Laß Dein Hilf uns geleiten
+Hin in den Freudensaal,
+In Deines Vaters Reich,
+Da wir Dich ewig loben.
+O Gott, uns das verleih.`},
+
+{titel:"Süßer die Glocken nie klingen", text:
+`Süßer die Glocken nie klingen
+Als zu der Weihnachtszeit:
+'s ist, als ob Engelein singen
+Wieder von Frieden und Freud'.
+Wie sie gesungen in seliger Nacht,
+Glocken, mit heiligem Klang
+Klingt doch die Erde entlang!
+
+O, wenn die Glocken erklingen,
+Schnell sie das Christkindlein hört.
+Tut sich vom Himmel dann schwingen
+Eilet hernieder zur Erd'.
+Segnet den Vater, die Mutter, das Kind;
+Glocken mit heiligem Klang,
+Klingt doch die Erde entlang!
+
+Klinget mit lieblichem Schalle
+Über die Meere noch weit,
+Daß sich erfreuen doch alle
+Seliger Weihnachtszeit.
+Alle aufjauchzen mit Einem Gesang;
+Glocken mit heiligem Klang,
+Klingt doch die Erde entlang!`},
+
+{titel:"Still, still, still", text:
+`Still, still, still, Weil's Kindlein schlafen will.
+Die Englein tun schön jubilieren,
+Bei dem Kripplein musizieren.
+Still, still, still, Weil's Kindlein schlafen will.
+
+Schlaf, schlaf, schlaf, Mein liebes Kindlein schlaf!
+Maria tut dich niedersingen
+Und ihr treues Herz darbringen.
+Schlaf, schlaf, schlaf,
+Mein liebes Kindlein schlaf!
+
+Groß, groß, groß, Die Lieb' ist übergroß.
+Gott hat den Himmelsthron verlassen
+Und muß reisen auf der Straßen.
+Groß, groß, groß, Die Lieb' ist übergroß.
+
+Auf, auf, auf, Ihr Adamskinder auf!
+Fallet Jesum all zu Füßen,
+Weil er für uns d'Sünd tut büßen!
+Auf, auf, auf, Ihr Adamskinder auf!
+
+Wir, wir, wir, Wir rufen all zu dir:
+Tu uns des Himmels Reich aufschließen,
+Wenn wir einmal sterben müssen.
+Wir, wir, wir, Wir rufen all zu dir.`},
+
+{titel:"Am Weihnachtsbaum die Lichter brennen", text:
+`Am Weihnachtsbaum die Lichter brennen,
+Wie glänzt er festlich, lieb und mild,
+Als spräch' er: "Wollt in mir erkennen
+Getreuer Hoffnung stilles Bild."
+
+Die Kinder stehn mit hellen Blicken,
+Das Auge lacht, es lacht das Herz,
+O fröhlich, seliges Entzücken,
+Die Alten schauen himmelwärts.
+
+Zwei Engel sind hereingetreten,
+Kein Auge hat sie kommen sehn,
+Sie gehn zum Weihnachtsbaum und beten
+Und wenden wieder sich und gehn.
+
+"Gesegnet seid ihr alten Leute,
+Gesegnet sei du kleine Schar !
+Wir bringen Gottes Gaben heute
+Dem braunen wie dem weißen Haar !"
+
+"Zu guten Menschen, die sich lieben,
+Schickt uns der Herr als Boten aus,
+Und seid ihr treu und fromm geblieben,
+Wir treten wieder in dies Haus !"
+
+Kein Ohr hat ihren Spruch vernommen
+Unsichtbar jedes Menschen Blick
+Sind sie gegangen wie gekommen,
+Doch Gottes Segen bleibt zurück.`}
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// Inhaltsverzeichnis aufbauen
+$('liste').innerHTML = LIEDER.map((l, i) =>
+  `<li><a href="#lied-${i + 1}">${esc(l.titel)}</a></li>`).join('');
+
+// Schriftgröße (pro Gerät gemerkt)
+let fs = 1.45;
+try { const v = parseFloat(localStorage.getItem('fs')); if (v) fs = v; } catch (e) {}
+function setFs(v){
+  fs = Math.min(3, Math.max(1, Math.round(v * 100) / 100));
+  document.documentElement.style.setProperty('--fs', fs + 'rem');
+  try { localStorage.setItem('fs', fs); } catch (e) {}
+}
+setFs(fs);
+$('kleiner').onclick = () => setFs(fs - 0.15);
+$('groesser').onclick = () => setFs(fs + 0.15);
+
+let listScroll = 0;
+function zeige(){
+  const m = location.hash.match(/^#lied-(\d+)$/);
+  const i = m ? parseInt(m[1], 10) - 1 : -1;
+  if (i >= 0 && i < LIEDER.length){
+    if (!$('inhalt').hidden) listScroll = window.scrollY;
+    const l = LIEDER[i];
+    const strophen = l.text.split(/\n\s*\n/).map(s => `<p class="strophe">${s.split('\n').map(z => `<span>${esc(z.trim())}</span>`).join('')}</p>`).join('');
+    const vor  = i > 0 ? `<a class="btn" href="#lied-${i}">‹ ${esc(LIEDER[i-1].titel)}</a>` : '';
+    const nach = i < LIEDER.length - 1 ? `<a class="btn" href="#lied-${i+2}">${esc(LIEDER[i+1].titel)} ›</a>` : '';
+    $('lied').innerHTML = `<h2>${esc(l.titel)}</h2>${strophen}
+      <div class="nav">${vor}${nach}</div>`;
+    document.querySelectorAll('.nav .btn').forEach(b => { b.style.textDecoration = 'none'; b.style.textAlign = 'center'; });
+    document.title = l.titel;
+    $('inhalt').hidden = true; $('ansicht').hidden = false;
+    window.scrollTo(0, 0);
+  } else {
+    document.title = 'Advents- und Weihnachtslieder';
+    $('ansicht').hidden = true; $('inhalt').hidden = false;
+    window.scrollTo(0, listScroll);
+  }
+}
+$('zurueck').onclick = () => { location.hash = ''; };
+window.addEventListener('hashchange', zeige);
+zeige();
+</script>
+</body>
+</html>
