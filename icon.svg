@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#2a4a85"/>
+      <stop offset="0.55" stop-color="#16294a"/>
+      <stop offset="1" stop-color="#0a1529"/>
+    </radialGradient>
+    <linearGradient id="tree" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3fae5a"/>
+      <stop offset="0.6" stop-color="#1f7a3c"/>
+      <stop offset="1" stop-color="#0f5128"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3b0"/>
+      <stop offset="0.35" stop-color="#f2c94c"/>
+      <stop offset="0.65" stop-color="#c8901e"/>
+      <stop offset="1" stop-color="#ffe9a0"/>
+    </linearGradient>
+    <radialGradient id="ball" cx="38%" cy="34%" r="70%">
+      <stop offset="0" stop-color="#ff8a80"/>
+      <stop offset="0.35" stop-color="#e53935"/>
+      <stop offset="1" stop-color="#7f1010"/>
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <symbol id="spark" viewBox="-10 -10 20 20">
+      <path d="M0-10 Q1.2-1.2 10 0 Q1.2 1.2 0 10 Q-1.2 1.2 -10 0 Q-1.2-1.2 0-10Z" fill="#fff8d6"/>
+    </symbol>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- Hintergrund-Glitzer -->
+  <g opacity="0.9">
+    <use href="#spark" x="60" y="70" width="26" height="26"/>
+    <use href="#spark" x="420" y="96" width="34" height="34"/>
+    <use href="#spark" x="70" y="300" width="20" height="20"/>
+    <use href="#spark" x="438" y="330" width="22" height="22"/>
+    <use href="#spark" x="110" y="170" width="14" height="14"/>
+    <use href="#spark" x="390" y="210" width="16" height="16"/>
+  </g>
+  <g fill="#fff3c4">
+    <circle cx="150" cy="95" r="3"/><circle cx="360" cy="60" r="2.5"/>
+    <circle cx="460" cy="250" r="3"/><circle cx="48" cy="220" r="2.5"/>
+    <circle cx="100" cy="410" r="2"/><circle cx="415" cy="430" r="2.5"/>
+    <circle cx="300" cy="40" r="2"/><circle cx="200" cy="50" r="1.8"/>
+  </g>
+
+  <!-- Stamm -->
+  <rect x="232" y="404" width="48" height="46" rx="6" fill="#6b3f1d" stroke="url(#gold)" stroke-width="5"/>
+
+  <!-- Baum mit Goldrand-Schimmer -->
+  <path id="baum" d="M256 92
+     L330 200 L300 200
+     L370 296 L332 296
+     L410 410 L102 410
+     L180 296 L142 296
+     L212 200 L182 200 Z"
+     fill="url(#tree)" stroke-linejoin="round"/>
+  <use href="#baum" fill="none" stroke="#f2c94c" stroke-width="14" opacity="0.55" filter="url(#glow)"/>
+  <use href="#baum" fill="none" stroke="url(#gold)" stroke-width="8"/>
+
+  <!-- Goldgirlanden (dicker, schräg) -->
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#f2c94c" stroke-width="13" opacity="0.4" filter="url(#soft)">
+      <path d="M196 246 Q248 262 320 206"/>
+      <path d="M156 362 Q250 378 362 304"/>
+    </g>
+    <g stroke="url(#gold)" stroke-width="9">
+      <path d="M196 246 Q248 262 320 206"/>
+      <path d="M156 362 Q250 378 362 304"/>
+    </g>
+  </g>
+
+  <!-- kleine Goldkugeln -->
+  <g fill="url(#gold)">
+    <circle cx="232" cy="168" r="8"/>
+    <circle cx="214" cy="286" r="8"/>
+    <circle cx="290" cy="394" r="8"/>
+    <circle cx="364" cy="384" r="8"/>
+  </g>
+
+  <!-- zwei rote Kugeln -->
+  <g id="kugel1">
+    <rect x="290" y="226" width="16" height="11" rx="2.5" fill="url(#gold)"/>
+    <circle cx="298" cy="262" r="27" fill="url(#ball)" stroke="url(#gold)" stroke-width="2.5"/>
+    <ellipse cx="288" cy="251" rx="9" ry="5.5" fill="#fff" opacity="0.55" transform="rotate(-30 288 251)"/>
+  </g>
+  <g id="kugel2">
+    <rect x="200" y="336" width="16" height="11" rx="2.5" fill="url(#gold)"/>
+    <circle cx="208" cy="372" r="27" fill="url(#ball)" stroke="url(#gold)" stroke-width="2.5"/>
+    <ellipse cx="198" cy="361" rx="9" ry="5.5" fill="#fff" opacity="0.55" transform="rotate(-30 198 361)"/>
+  </g>
+
+  <!-- Stern an der Spitze -->
+  <g transform="translate(256 84)">
+    <circle r="40" fill="#f2c94c" opacity="0.35" filter="url(#soft)"/>
+    <path d="M0-38 L10.5-12 L38-12 L16 5 L24 32 L0 16 L-24 32 L-16 5 L-38-12 L-10.5-12Z"
+          fill="url(#gold)" stroke="#fff3b0" stroke-width="2" stroke-linejoin="round" filter="url(#glow)"/>
+  </g>
+
+  <!-- Glitzer auf dem Baum -->
+  <use href="#spark" x="300" y="150" width="28" height="28"/>
+  <use href="#spark" x="160" y="250" width="24" height="24"/>
+  <use href="#spark" x="330" y="344" width="22" height="22"/>
+  <use href="#spark" x="262" y="318" width="16" height="16"/>
+  <use href="#spark" x="276" y="196" width="12" height="12"/>
+</svg>
